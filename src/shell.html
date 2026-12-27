@@ -4,7 +4,13 @@
 <meta name="claude:search" content="Подарочная 3D-открытка: первый экран «Для тебя» с кнопкой «Открыть», затем большой букет из 101 кустовой розы, кремовой с розовой каймой, без бумаги, с красной атласной лентой на чёрном фоне. Бутоны раскрываются при открытии, букет крутится пальцем, от касания разлетаются лепестки. Virtual rose bouquet, Telegram mini app.">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <meta property="og:title" content="Для тебя 💋"><meta property="og:description" content="Нажми, чтобы открыть"><meta name="robots" content="noindex">
+<script>
+window.startParam = (() => { try { const q = new URLSearchParams(location.search), k = new URLSearchParams(location.hash.slice(1)); return q.get('tgWebAppStartParam') || k.get('tgWebAppStartParam') || new URLSearchParams(k.get('tgWebAppData') || '').get('start_param') || ''; } catch (e) { return ''; } })();
+if (window.startParam === 'send') location.replace('send.html' + location.search + location.hash);
+if (window.startParam === 'go') document.documentElement.className = 'go';
+</script>
 <style>
+.go #start{display:none!important}
 /*FONT*/
 *{box-sizing:border-box;margin:0}
 html,body{height:100%;overflow:hidden;background:#000;overscroll-behavior:none}

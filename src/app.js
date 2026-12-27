@@ -238,8 +238,11 @@ function frame(dt) {
 const loopRun = t => { if (!window.__stop) { requestAnimationFrame(loopRun); frame(Math.min(.05, (t - last) / 1000 || 0)); } last = t; };
 window.__step = dt => frame(dt); window.__burst = burst; window.__tap = tap; window.__spin = a => { ry = a; };
 frame(0); // прогреваем шейдеры, пока виден первый экран
-document.getElementById('open').addEventListener('click', () => {
+const openGift = () => {
   if (document.body.classList.contains('on')) return;
   document.body.classList.add('on'); haptic('medium');
   requestAnimationFrame(t => { last = t; loopRun(t); });
-});
+};
+document.getElementById('open').addEventListener('click', openGift);
+// пришли по кнопке «Открыть» из сообщения: второй раз нажимать не нужно
+if (window.startParam === 'go') setTimeout(openGift, 350);

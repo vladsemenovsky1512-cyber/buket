@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="ru"><head><meta charset="utf-8">
+<title>Сообщение с кнопкой</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex"><meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; connect-src https://api.telegram.org; form-action 'none'; base-uri 'none'">
+<style>
+*{box-sizing:border-box;margin:0}
+body{background:#000;color:#fff;font:17px/1.45 -apple-system,system-ui,sans-serif;padding:28px 20px 40px;max-width:520px;margin:auto}
+h1{font-size:28px;line-height:1.15;margin-bottom:12px}
+p{color:#d9c9cd;margin-bottom:20px}
+label{display:block;font-weight:600;margin-bottom:18px}
+input[type=text],input[type=password]{display:block;width:100%;margin-top:7px;padding:13px 14px;font:inherit;font-size:16px;font-weight:400;color:#fff;background:#1b1416;border:1px solid #6b4a52;border-radius:12px}
+.check{display:flex;gap:12px;align-items:flex-start;font-weight:400}.check input{width:22px;height:22px;flex:none;accent-color:#d00d1e}
+button{width:100%;padding:16px;font:inherit;font-weight:600;color:#fff;background:#d00d1e;border:0;border-radius:14px}
+button:disabled{opacity:.55}:focus-visible{outline:3px solid #ffd3de;outline-offset:2px}
+#out{margin-top:20px;color:#fff;white-space:pre-line}
+</style></head><body>
+<h1>Сообщение с кнопкой</h1>
+<p>Бот пришлёт тебе готовое сообщение, ты перешлёшь его кому нужно.</p>
+<form id="f">
+<label>Токен бота из BotFather<input type="password" id="token" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="123456:ABC..."></label>
+<label>Текст сообщения<input type="text" id="text" maxlength="200" value="Для тебя 💋"></label>
+<label class="check"><input type="checkbox" id="rename" checked><span>Назвать бота «Для тебя 💋», чтобы имя не выдавало сюрприз</span></label>
+<button id="go">Прислать мне сообщение</button>
+</form>
+<p id="out" role="status"></p>
+<script>
+{
+  const $ = i => document.getElementById(i), out = t => { $('out').textContent = t; };
+  const h = new URLSearchParams(location.hash.slice(1));
+  let user = null;
+  try { user = JSON.parse(new URLSearchParams(h.get('tgWebAppData') || '').get('user')); } catch (e) {}
+  // Токен уходит только в api.telegram.org и нигде не сохраняется
+  const api = async (token, method, data) => (await fetch('https://api.telegram.org/bot' + token + '/' + method, { method: 'POST', body: new URLSearchParams(data) })).json();
+  if (!user) { out('Открой эту страницу внутри Telegram, иначе бот не узнает, кому писать.'); $('go').disabled = true; }
+  $('f').addEventListener('submit', async e => {
+    e.preventDefault();
+    const token = $('token').value.trim(), text = $('text').value.trim() || 'Для тебя 💋';
+    if (!/^\d+:[\w-]{30,}$/.test(token)) return out('Это не похоже на токен. Скопируй его из BotFather целиком, он выглядит как 123456:ABC...');
+    $('go').disabled = true; out('Отправляю...');
+    try {
+      const me = await api(token, 'getMe', {});
+      if (!me.ok) return out('Telegram не принял токен. Скопируй его из BotFather ещё раз.');
+      const name = me.result.username;
+      let note = '';
+      if ($('rename').checked && me.result.first_name !== 'Для тебя 💋') { const r = await api(token, 'setMyName', { name: 'Для тебя 💋' }); if (!r.ok) note = '\n\nИмя бота поменять не вышло: ' + r.description + '. Поменяй его в BotFather командой /setname.'; }
+      const r = await api(token, 'sendMessage', { chat_id: user.id, text, reply_markup: JSON.stringify({ inline_keyboard: [[{ text: 'Открыть', url: 'https://t.me/' + name + '/buket?startapp=go' }]] }) });
+      if (r.ok) { $('token').value = ''; out('Готово! Закрой это окно, открой чат с @' + name + ' и перешли сообщение. Отправителя при пересылке не скрывай, иначе кнопка пропадёт.' + note); }
+      else if (r.error_code === 403 || /chat not found/i.test(r.description)) out('Бот не может написать первым. Открой чат с @' + name + ', нажми «Запустить», вернись сюда и попробуй ещё раз.' + note);
+      else out('Telegram ответил: ' + r.description + note);
+    } catch (err) { out('Нет связи с Telegram. Проверь интернет и попробуй ещё раз.'); }
+    finally { $('go').disabled = false; }
+  });
+}
+</script></body></html>
