@@ -203,14 +203,13 @@ canvas.addEventListener('pointermove', e => { if (!down) return; const dx = e.cl
 const up = e => { if (down && moved < 9 && e.type === 'pointerup') tap(e); down = null; };
 canvas.addEventListener('pointerup', up); canvas.addEventListener('pointercancel', up);
 const hint = document.getElementById('hint'), hideHint = () => hint.classList.add('off');
-function tap(e) { ray.setFromCamera(new T.Vector2(e.clientX / canvas.clientWidth * 2 - 1, 1 - e.clientY / canvas.clientHeight * 2), cam); const h = ray.intersectObject(hitBall)[0]; if (!h) return; burst(h.point, h.point.clone().normalize()); popAt = clock; haptic('light'); hideHint(); }
+function tap(e) { ray.setFromCamera(new T.Vector2(e.clientX / innerWidth * 2 - 1, 1 - e.clientY / innerHeight * 2), cam); const h = ray.intersectObject(hitBall)[0]; if (!h) return; burst(h.point, h.point.clone().normalize()); popAt = clock; haptic('light'); hideHint(); }
 
 let dpr = Math.min(devicePixelRatio || 1, 2), frames = 0, slow = .016;
 function fit() {
-  const w = canvas.clientWidth, h = canvas.clientHeight, top = innerHeight > innerWidth && innerHeight > 680; gl.setPixelRatio(dpr); gl.setSize(w, h, false);
-  cam.aspect = w / h; const half = Math.tan(cam.fov * Math.PI / 360), needW = 1.86 / (half * cam.aspect), needH = (top ? 3.05 : 2.5) / half;
-  cam.userData.d = Math.max(needW, needH) + .9; const up = top ? .065 : 0; // чуть ниже центра, чтобы сверху поместилась надпись
-  cam.setViewOffset(w, h, 0, -h * up, w, h); cam.updateProjectionMatrix();
+  const w = innerWidth, h = innerHeight; gl.setPixelRatio(dpr); gl.setSize(w, h, false);
+  cam.aspect = w / h; const half = Math.tan(cam.fov * Math.PI / 360), needW = 1.86 / (half * cam.aspect), needH = 2.5 / half;
+  cam.userData.d = Math.max(needW, needH) + .9; cam.updateProjectionMatrix();
 }
 addEventListener('resize', fit); fit();
 
@@ -239,17 +238,9 @@ function frame(dt) {
 const loopRun = t => { if (!window.__stop) { requestAnimationFrame(loopRun); frame(Math.min(.05, (t - last) / 1000 || 0)); } last = t; };
 window.__step = dt => frame(dt); window.__burst = burst; window.__tap = tap; window.__spin = a => { ry = a; };
 frame(0); // прогреваем шейдеры, пока виден первый экран
-// Песня из официального плеера YouTube. Загружается только после открытия букета
-const SONG = 'LQSbyCzbEeA', SONG_START = 0;
-const playMusic = () => {
-  const f = document.createElement('iframe');
-  f.title = 'Музыка'; f.allow = 'autoplay; encrypted-media'; f.referrerPolicy = 'strict-origin-when-cross-origin';
-  f.src = `https://www.youtube.com/embed/${SONG}?autoplay=1&playsinline=1&loop=1&playlist=${SONG}&rel=0&start=${SONG_START}`;
-  document.getElementById('music').append(f);
-};
 const openGift = () => {
   if (document.body.classList.contains('on')) return;
-  document.body.classList.add('on'); haptic('medium'); playMusic();
+  document.body.classList.add('on'); haptic('medium');
   requestAnimationFrame(t => { last = t; loopRun(t); });
 };
 document.getElementById('open').addEventListener('click', openGift);
