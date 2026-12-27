@@ -238,9 +238,27 @@ function frame(dt) {
 const loopRun = t => { if (!window.__stop) { requestAnimationFrame(loopRun); frame(Math.min(.05, (t - last) / 1000 || 0)); } last = t; };
 window.__step = dt => frame(dt); window.__burst = burst; window.__tap = tap; window.__spin = a => { ry = a; };
 frame(0); // прогреваем шейдеры, пока виден первый экран
+// «Кисті» со страницы самого Nikow, официальный виджет SoundCloud. Загружается только после открытия букета
+const SONG = 'https://soundcloud.com/nikow-music/kisti', SONG_START = 0; // начало в секундах
+const playMusic = () => {
+  const f = document.createElement('iframe');
+  f.title = 'Музыка: Nikow, Кисті'; f.allow = 'autoplay; encrypted-media';
+  f.src = 'https://w.soundcloud.com/player/?url=' + encodeURIComponent(SONG) + '&auto_play=true&inverse=true&color=%23d00d1e&show_user=true&hide_related=true&show_comments=false&show_teaser=false';
+  document.getElementById('music').append(f);
+  const api = document.createElement('script'); api.src = 'https://w.soundcloud.com/player/api.js';
+  api.onload = () => {
+    const w = SC.Widget(f), E = SC.Widget.Events; let started = false;
+    w.bind(E.READY, () => w.play());
+    w.bind(E.PLAY, () => { if (!started && SONG_START) w.seekTo(SONG_START * 1000); started = true; });
+    w.bind(E.FINISH, () => { w.seekTo(SONG_START * 1000); w.play(); });
+    // если телефон не дал включить звук сразу, пробуем при первом касании
+    addEventListener('pointerup', () => { if (!started) w.play(); });
+  };
+  document.head.append(api);
+};
 const openGift = () => {
   if (document.body.classList.contains('on')) return;
-  document.body.classList.add('on'); haptic('medium');
+  document.body.classList.add('on'); haptic('medium'); playMusic();
   requestAnimationFrame(t => { last = t; loopRun(t); });
 };
 document.getElementById('open').addEventListener('click', openGift);
