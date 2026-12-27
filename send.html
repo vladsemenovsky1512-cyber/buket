@@ -20,8 +20,8 @@ button:disabled{opacity:.55}:focus-visible{outline:3px solid #ffd3de;outline-off
 <p>Бот пришлёт тебе готовое сообщение, ты перешлёшь его кому нужно.</p>
 <form id="f">
 <label>Токен бота из BotFather<input type="password" id="token" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="123456:ABC..."></label>
-<label>Текст сообщения<input type="text" id="text" maxlength="200" value="А🤍"></label>
-<label class="check"><input type="checkbox" id="rename" checked><span>Назвать бота «А🤍», чтобы имя не выдавало сюрприз</span></label>
+<label>Текст сообщения<input type="text" id="text" maxlength="200" value="Для тебя 💋"></label>
+<label class="check"><input type="checkbox" id="rename" checked><span>Назвать бота «Для тебя 💋», чтобы имя не выдавало сюрприз</span></label>
 <button id="go">Прислать мне сообщение</button>
 </form>
 <p id="out" role="status"></p>
@@ -36,7 +36,7 @@ button:disabled{opacity:.55}:focus-visible{outline:3px solid #ffd3de;outline-off
   if (!user) { out('Открой эту страницу внутри Telegram, иначе бот не узнает, кому писать.'); $('go').disabled = true; }
   $('f').addEventListener('submit', async e => {
     e.preventDefault();
-    const token = $('token').value.trim(), text = $('text').value.trim() || 'А🤍';
+    const token = $('token').value.trim(), text = $('text').value.trim() || 'Для тебя 💋';
     if (!/^\d+:[\w-]{30,}$/.test(token)) return out('Это не похоже на токен. Скопируй его из BotFather целиком, он выглядит как 123456:ABC...');
     $('go').disabled = true; out('Отправляю...');
     try {
@@ -44,7 +44,7 @@ button:disabled{opacity:.55}:focus-visible{outline:3px solid #ffd3de;outline-off
       if (!me.ok) return out('Telegram не принял токен. Скопируй его из BotFather ещё раз.');
       const name = me.result.username;
       let note = '';
-      if ($('rename').checked && me.result.first_name !== 'А🤍') { const r = await api(token, 'setMyName', { name: 'А🤍' }); if (!r.ok) note = '\n\nИмя бота поменять не вышло: ' + r.description + '. Поменяй его в BotFather командой /setname.'; }
+      if ($('rename').checked && me.result.first_name !== 'Для тебя 💋') { const r = await api(token, 'setMyName', { name: 'Для тебя 💋' }); if (!r.ok) note = '\n\nИмя бота поменять не вышло: ' + r.description + '. Поменяй его в BotFather командой /setname.'; }
       const r = await api(token, 'sendMessage', { chat_id: user.id, text, reply_markup: JSON.stringify({ inline_keyboard: [[{ text: 'Открыть', url: 'https://t.me/' + name + '/buket?startapp=go' }]] }) });
       if (r.ok) { $('token').value = ''; out('Готово! Закрой это окно, открой чат с @' + name + ' и перешли сообщение. Отправителя при пересылке не скрывай, иначе кнопка пропадёт.' + note); }
       else if (r.error_code === 403 || /chat not found/i.test(r.description)) out('Бот не может написать первым. Открой чат с @' + name + ', нажми «Запустить», вернись сюда и попробуй ещё раз.' + note);
